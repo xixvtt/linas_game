@@ -1,0 +1,14 @@
+/*
+  Pixel art rendering hints.
+  Actual pixel data lives in character.js (box-shadow technique).
+  This file handles the container + scaling context.
+*/
+
+#character-display {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+#character-display > div {
+  image-rendering: pixelated;
+}
