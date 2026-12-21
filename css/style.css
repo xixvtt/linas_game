@@ -66,16 +66,10 @@ main {
 
 #character-display {
   background: transparent;
-  border: 3px solid #C8A878;
-  border-radius: 12px;
-  width: 240px;
-  height: 300px;
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  image-rendering: pixelated;
-  box-shadow: 0 4px 16px rgba(125, 74, 30, 0.15);
+  padding: 16px;
 }
 
 /* ---- Wardrobe panel ---- */
