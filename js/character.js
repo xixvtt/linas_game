@@ -13,21 +13,33 @@ function buildShadow(pixels) {
 
 // ---- Lina body base pixel art ----
 const BODY_PIXELS = (() => {
-  const skin  = '#FFD5A8';
-  const hair  = '#F5C842';
-  const eye   = '#3D2B00';
-  const cheek = '#FFB0B0';
-  const neck  = '#FFD5A8';
-  const p     = [];
+  const skin    = '#FFD5A8';
+  const hair    = '#D4A843';
+  const hilight = '#E8CC78';
+  const curlT   = '#8A5020';
+  const curlD   = '#5A3010';
+  const eye     = '#3D2B00';
+  const cheek   = '#FFB0B0';
+  const neck    = '#FFD5A8';
+  const p       = [];
 
-  // hair top rows 0-3
+  // hair top row 0
   for (let x = 5; x <= 14; x++) p.push([x, 0, hair]);
-  for (let x = 4; x <= 15; x++) p.push([x, 1, hair]);
-  for (let x = 3; x <= 16; x++) p.push([x, 2, hair]);
+  // hair row 1 with center highlights
+  for (let x = 4; x <= 15; x++) p.push([x, 1, (x >= 7 && x <= 12) ? hilight : hair]);
+  // hair row 2 with center highlights
+  for (let x = 3; x <= 16; x++) p.push([x, 2, (x >= 8 && x <= 11) ? hilight : hair]);
+  // hair row 3
   for (let x = 3; x <= 16; x++) p.push([x, 3, hair]);
-  // hair sides row 4
+
+  // hair sides row 4 (2px wide each side)
   p.push([3, 4, hair]); p.push([4, 4, hair]);
   p.push([15, 4, hair]); p.push([16, 4, hair]);
+  // hair sides rows 5-8 (1px: face occupies cols 4 and 15)
+  for (let y = 5; y <= 8; y++) { p.push([3, y, hair]); p.push([16, y, hair]); }
+  // hair sides row 9 (2px: face narrows to cols 5-14)
+  p.push([3, 9, hair]); p.push([4, 9, hair]);
+  p.push([15, 9, hair]); p.push([16, 9, hair]);
 
   // face rows 4-10
   for (let x = 5; x <= 14; x++) p.push([x, 4, skin]);
@@ -39,14 +51,21 @@ const BODY_PIXELS = (() => {
   p.push([7, 7, eye]); p.push([12, 7, eye]);
   // cheeks
   p.push([6, 9, cheek]); p.push([13, 9, cheek]);
-  // mouth
-  p.push([8, 10, '#CC7777']); p.push([9, 10, '#CC7777']); p.push([10, 10, '#CC7777']);
+  // mouth: 2px vivid red
+  p.push([9, 10, '#E04060']); p.push([10, 10, '#E04060']);
 
-  // curled hair sides rows 5-9
-  for (let y = 5; y <= 9; y++) { p.push([3, y, hair]); p.push([16, y, hair]); }
-  // curl tips row 11
-  p.push([4, 11, hair]); p.push([5, 11, hair]);
-  p.push([14, 11, hair]); p.push([15, 11, hair]);
+  // curl transition row 10 (outside face cols 6-13)
+  for (let x = 3; x <= 5; x++) p.push([x, 10, curlT]);
+  for (let x = 14; x <= 16; x++) p.push([x, 10, curlT]);
+
+  // curl blobs rows 11-12 (4px wide dark brown)
+  for (let y = 11; y <= 12; y++) {
+    for (let x = 3; x <= 6; x++) p.push([x, y, curlD]);
+    for (let x = 13; x <= 16; x++) p.push([x, y, curlD]);
+  }
+  // curl bottom tips row 13 (outer 2px, no shoulder overlap)
+  p.push([3, 13, curlD]); p.push([4, 13, curlD]);
+  p.push([15, 13, curlD]); p.push([16, 13, curlD]);
 
   // neck rows 11-12
   for (let x = 8; x <= 11; x++) p.push([x, 11, neck]);
@@ -75,7 +94,7 @@ const CLOTHING = {
   })(),
 
   'top-yellow-hoodie': (() => {
-    const c = '#F5D020', dark = '#C8A800', pocket = '#E8BB00';
+    const c = '#E8A820', dark = '#B07810', pocket = '#C89010';
     const p = [];
     for (let y = 13; y <= 21; y++) for (let x = 4; x <= 15; x++) p.push([x, y, c]);
     for (let y = 14; y <= 16; y++) {
@@ -88,7 +107,7 @@ const CLOTHING = {
   })(),
 
   'top-stripe-sweater': (() => {
-    const c1 = '#D44040', c2 = '#F0F0F0';
+    const c1 = '#4477BB', c2 = '#F0F0F0';
     const p = [];
     for (let y = 13; y <= 21; y++) {
       const c = (y % 2 === 0) ? c1 : c2;
@@ -171,7 +190,7 @@ const CLOTHING = {
   })(),
 
   'glasses-yellow': (() => {
-    const frame = '#F5C842';
+    const frame = '#E8A020';
     const p = [];
     // left lens
     p.push([6, 6, frame]); p.push([7, 6, frame]); p.push([8, 6, frame]);
