@@ -1,71 +1,68 @@
 import { WARDROBE } from './config.js';
-import { render } from './character.js';
-import { saveSession } from './session.js';
+import store from './state.js';
 
-const LAYER_LABELS = {
-  glasses: '眼镜',
-  top: '上衣',
-  bottom: '下装',
-  shoes: '鞋子',
-  hat: '帽子',
-  bag: '包包'
-};
+const SECTION_META = [
+  { key: 'tops',    layer: 'top',     label: '上衣' },
+  { key: 'bottoms', layer: 'bottom',  label: '下装' },
+  { key: 'shoes',   layer: 'shoes',   label: '鞋子' },
+  { key: 'hats',    layer: 'hat',     label: '帽子' },
+  { key: 'bags',    layer: 'bag',     label: '包包' },
+  { key: 'glasses', layer: 'glasses', label: '眼镜' }
+];
 
-const DISPLAY_LAYERS = ['top', 'bottom', 'shoes', 'hat', 'bag', 'glasses'];
+function buildSection(meta, currentOutfit) {
+  const section = document.createElement('div');
+  section.className = 'wardrobe-section';
 
-export function buildWardrobe(panelId, characterContainerId, outfitConfig) {
-  const panel = document.getElementById(panelId);
-  if (!panel) return;
-  panel.innerHTML = '';
+  const heading = document.createElement('h3');
+  heading.textContent = meta.label;
+  section.appendChild(heading);
 
-  for (const layer of DISPLAY_LAYERS) {
-    const items = WARDROBE[layer];
-    if (!items) continue;
+  const grid = document.createElement('div');
+  grid.className = 'wardrobe-grid';
+  grid.dataset.layer = meta.layer;
 
-    const section = document.createElement('div');
-    section.className = 'wardrobe-section';
+  for (const item of WARDROBE[meta.key]) {
+    const btn = document.createElement('button');
+    btn.className = 'item-btn';
+    btn.dataset.id = item.id ?? '__none__';
+    btn.title = item.label;
 
-    const heading = document.createElement('h3');
-    heading.textContent = LAYER_LABELS[layer] || layer;
-    section.appendChild(heading);
+    if (currentOutfit[meta.layer] === item.id) btn.classList.add('active');
 
-    const grid = document.createElement('div');
-    grid.className = 'wardrobe-grid';
+    const thumb = document.createElement('span');
+    thumb.className = 'item-thumb';
+    thumb.textContent = item.thumbnail || '□';
+    btn.appendChild(thumb);
 
-    for (const item of items) {
-      const btn = document.createElement('button');
-      btn.className = 'item-btn';
-      btn.dataset.layer = layer;
-      btn.dataset.id = item.id;
-      btn.title = item.label;
+    const lbl = document.createElement('span');
+    lbl.className = 'item-label';
+    lbl.textContent = item.label;
+    btn.appendChild(lbl);
 
-      if (outfitConfig[layer] === item.id) btn.classList.add('active');
+    btn.addEventListener('click', () => {
+      store.dispatch({ type: 'SET_OUTFIT_ITEM', layer: meta.layer, value: item.id });
+      // update active state within this grid only
+      grid.querySelectorAll('.item-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
 
-      const thumb = document.createElement('span');
-      thumb.className = 'item-thumb';
-      thumb.textContent = item.thumbnail || '□';
-      btn.appendChild(thumb);
-
-      const lbl = document.createElement('span');
-      lbl.className = 'item-label';
-      lbl.textContent = item.label;
-      btn.appendChild(lbl);
-
-      btn.addEventListener('click', () => {
-        outfitConfig[layer] = item.id;
-
-        // update active state for this layer
-        grid.querySelectorAll('.item-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-
-        render(characterContainerId, outfitConfig);
-        saveSession({ ...outfitConfig });
-      });
-
-      grid.appendChild(btn);
-    }
-
-    section.appendChild(grid);
-    panel.appendChild(section);
+    grid.appendChild(btn);
   }
+
+  section.appendChild(grid);
+  return section;
 }
+
+export const Wardrobe = {
+  init(panelId) {
+    const panel = document.getElementById(panelId);
+    if (!panel) return;
+
+    const outfit = store.getState().character.outfit;
+    panel.innerHTML = '';
+    for (const meta of SECTION_META) {
+      panel.appendChild(buildSection(meta, outfit));
+    }
+  }
+};
